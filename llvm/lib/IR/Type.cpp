@@ -1046,6 +1046,12 @@ static TargetTypeInfo getTargetTypeInfo(const TargetExtType *Ty) {
     return TargetTypeInfo(
         ArrayType::get(Type::getInt8Ty(C), Ty->getIntParameter(0)),
         TargetExtType::CanBeGlobal);
+  // Marks the struct that contains it as an HLSL matrix. It occupies no
+  // memory, so the layout of the matrix is that of the struct's other member.
+  if (Name == "spirv.MatrixLayout")
+    return TargetTypeInfo(
+        ArrayType::get(Type::getInt8Ty(C), 0), TargetExtType::HasZeroInit,
+        TargetExtType::CanBeGlobal, TargetExtType::CanBeLocal);
   if (Name.starts_with("spirv.")) {
     if (Name.ends_with("TypedPointerType"))
       return TargetTypeInfo(PointerType::get(C, 0), TargetExtType::HasZeroInit,
